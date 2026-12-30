@@ -1,22 +1,32 @@
+# GR-12: versions verified 2026-12-30 (actions/checkout v7.0.1, actions/setup-node v7.2.0, Node.js 26.15.1 LTS).
 name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [test, preview, main]
   pull_request:
-    branches: [ main ]
+    branches: [test, preview, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '20'
-          cache: 'npm'
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Run tests
         run: npm test
